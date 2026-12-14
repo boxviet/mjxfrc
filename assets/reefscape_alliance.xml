@@ -1,0 +1,19 @@
+<mujoco model="2025 REEFSCAPE | three-robot blue alliance">
+  <include file="frc_field.xml"/>
+  <asset>
+    <model name="swerve" file="swerve.xml"/>
+  </asset>
+  <worldbody>
+    <frame pos="6.40 1.37 0">
+      <attach model="swerve" body="chassis" prefix="b0_"/>
+    </frame>
+    <frame pos="6.40 4.026 0">
+      <attach model="swerve" body="chassis" prefix="b1_"/>
+    </frame>
+    <frame pos="6.40 6.682 0">
+      <attach model="swerve" body="chassis" prefix="b2_"/>
+    </frame>
+    <camera name="alliance_overview" pos="4.45 -2.10 10.75"
+            xyaxes="1 0 0 0 .869 .495" fovy="43"/>
+  </worldbody>
+</mujoco>

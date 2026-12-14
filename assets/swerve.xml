@@ -1,0 +1,83 @@
+<mujoco model="Four-module FRC swerve">
+  <compiler angle="degree" autolimits="true"/>
+  <option timestep="0.005" integrator="implicitfast"/>
+  <visual>
+    <global offwidth="1440" offheight="900"/>
+    <headlight ambient=".42 .42 .42" diffuse=".62 .62 .62" specular=".18 .18 .18"/>
+    <quality shadowsize="2048"/>
+  </visual>
+  <default>
+    <default class="chassis_frame">
+      <geom type="box" group="2" contype="0" conaffinity="0" rgba=".05 .33 .79 1"/>
+    </default>
+    <default class="direction_arrow">
+      <site type="capsule" size=".012" rgba=".91 .97 1 1"/>
+    </default>
+    <default class="steering">
+      <joint axis="0 0 1" damping=".16" armature=".012"/>
+      <velocity kv="2.5" forcerange="-12 12" ctrlrange="-14 14"/>
+    </default>
+    <default class="wheel">
+      <joint axis="0 1 0" damping=".015" armature=".002"/>
+      <velocity kv=".65" forcerange="-8 8" ctrlrange="-88 88"/>
+    </default>
+  </default>
+  <asset>
+    <texture name="floor_grid" type="2d" builtin="checker" width="128" height="128"
+             rgb1=".13 .17 .20" rgb2=".16 .20 .23"/>
+    <material name="floor_grid" texture="floor_grid" texrepeat="1 1" texuniform="true"/>
+  </asset>
+  <worldbody>
+    <light pos="-1 -2 3" dir="1 2 -3" directional="true" castshadow="false"/>
+    <geom name="studio_floor" type="plane" size="0 0 .1" material="floor_grid" contype="0" conaffinity="0"/>
+    <body name="chassis">
+      <joint name="x" type="slide" axis="1 0 0" damping="3"/>
+      <joint name="y" type="slide" axis="0 1 0" damping="3"/>
+      <joint name="yaw" type="hinge" axis="0 0 1" damping=".65"/>
+      <inertial pos="0 0 .135" mass="48" diaginertia="2.15 2.15 4.0"/>
+      <camera name="detail" mode="track" pos="1.04 -1.33 1.68"
+              xyaxes=".788 .616 0 -.418 .535 .734" fovy="30"/>
+      <camera name="top" mode="track" pos="0 0 2.2" xyaxes="1 0 0 0 1 0" fovy="37"/>
+      <camera name="follow" mode="track" pos="0 -2.40 3.80"
+              xyaxes="1 0 0 0 .845 .534" fovy="41"/>
+
+      <!-- The hidden bumper collider follows the footprint of the visible frame. -->
+      <geom name="bumper_collision" type="box" pos="0 0 .145" size=".400 .400 .058"
+            group="3" contype="2" conaffinity="7" rgba="0 0 0 0" friction=".55 .01 .001"/>
+      <geom name="bumper_front" class="chassis_frame" pos=".376 0 .170" size=".024 .400 .015"
+            rgba=".27 .59 1 1"/>
+      <geom name="bumper_back" class="chassis_frame" pos="-.376 0 .170" size=".024 .400 .015"/>
+      <geom name="bumper_left" class="chassis_frame" pos="0 .376 .170" size=".352 .024 .015"/>
+      <geom name="bumper_right" class="chassis_frame" pos="0 -.376 .170" size=".352 .024 .015"/>
+
+      <!-- Module order is front-left, rear-left, rear-right, front-right.
+           Each module's center is one wheel radius above the carpet. -->
+      <replicate count="4" euler="0 0 90">
+        <body name="pod" pos=".246 .246 .0508">
+          <joint name="steer" class="steering"/>
+          <inertial pos=".00036256 0 .04049173" quat="0 .69720518 0 .71687163"
+                    mass=".82744" diaginertia=".000976545 .000706493 .000701267"/>
+          <!-- The arrow points along the module's positive rolling axis. -->
+          <site name="wheel_direction" class="direction_arrow" fromto="-.083 0 .157 .107 0 .157"/>
+          <site class="direction_arrow" fromto=".107 0 .157 .049 .043 .157"/>
+          <site class="direction_arrow" fromto=".107 0 .157 .049 -.043 .157"/>
+          <body name="rotor">
+            <joint name="spin" class="wheel"/>
+            <inertial pos=".00031240 0 .00026034" quat=".63961479 .30148452 .30148452 .63961479"
+                      mass=".82969972" diaginertia=".000945226 .000594150 .000581088"/>
+          </body>
+        </body>
+      </replicate>
+    </body>
+  </worldbody>
+  <actuator>
+    <velocity name="steer_motor0" joint="steer0" class="steering"/>
+    <velocity name="steer_motor1" joint="steer1" class="steering"/>
+    <velocity name="steer_motor2" joint="steer2" class="steering"/>
+    <velocity name="steer_motor3" joint="steer3" class="steering"/>
+    <velocity name="drive_motor0" joint="spin0" class="wheel"/>
+    <velocity name="drive_motor1" joint="spin1" class="wheel"/>
+    <velocity name="drive_motor2" joint="spin2" class="wheel"/>
+    <velocity name="drive_motor3" joint="spin3" class="wheel"/>
+  </actuator>
+</mujoco>

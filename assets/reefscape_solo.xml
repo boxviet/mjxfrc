@@ -1,0 +1,11 @@
+<mujoco model="2025 REEFSCAPE | single swerve">
+  <include file="frc_field.xml"/>
+  <asset>
+    <model name="swerve" file="swerve.xml"/>
+  </asset>
+  <worldbody>
+    <frame pos="6.40 2.65 0">
+      <attach model="swerve" body="chassis" prefix="robot_"/>
+    </frame>
+  </worldbody>
+</mujoco>
